@@ -3,8 +3,8 @@
 // Author: Olivier Sirol <czo@free.fr>
 // License: GPL-2.0 (http://www.gnu.org/copyleft)
 // File Created: nov. 2018
-// Last Modified: Thursday 16 July 2026, 20:48
-// Edit Time: 6:38:26
+// Last Modified: Monday 30 November 2026, 18:31
+// Edit Time: 8:07:21
 -->
 
 # My BusyBox for OpenWRT
@@ -49,7 +49,7 @@ of OpenWRT uses, borrowed from Alpine Linux.
 
 Doing a `ls -al overlay/upper/bin/busybox rom/bin/busybox` you can know the size of BusyBox.
 
-For busybox 1.37.0 on OpenWrt 25.12.5, its size is 8% bigger:
+For busybox 1.37.0 on OpenWrt 25.12.6, its size is 8% bigger:
 
 ```
 -rwxr-xr-x 1 root root 393253 2026-05-05 00:48 overlay/upper/bin/busybox
@@ -75,9 +75,9 @@ to obtain all the latest package definitions and get busybox, then run `usign` t
 get a key-build, then copy .config.ow.czo (my defition of BusyBox), then make!
 
 ```
-wget https://downloads.openwrt.org/releases/25.12.5/targets/ath79/generic/openwrt-sdk-25.12.5-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
-tar -xf openwrt-sdk-25.12.5-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
-mv openwrt-sdk-25.12.5-ath79-generic_gcc-14.3.0_musl.Linux-x86_64 owrt
+wget https://downloads.openwrt.org/releases/25.12.6/targets/ath79/generic/openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+tar -xf openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+mv openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64 owrt
 cd owrt
 ./scripts/feeds update -a
 ./scripts/feeds install busybox
@@ -87,7 +87,8 @@ cd owrt
 
 perl -i -pe 's,^PKG_RELEASE:=.*$,PKG_RELEASE:=42,' package/feeds/base/busybox/Makefile
 cp ../.config.ow.czo .config
-make package/busybox/compile
+make defconfig
+make package/busybox/compile -j $(nproc)
 ```
 
 The new package is in `bin/packages/mips_24kc/base/busybox-1.37.0-r42.apk`.
@@ -132,6 +133,7 @@ vim -d .config ../.config.ow.czo
 ```
 perl -i -pe 's,^PKG_RELEASE:=.*$,PKG_RELEASE:=30,' package/feeds/base/busybox/Makefile
 cp -f ../.config.ow.czo .config
+make defconfig
 make package/busybox/compile
 ```
 
@@ -159,4 +161,18 @@ make package/busybox/compile
 
 OpenWrt is licensed under GPL-2.0
 
+
+## Notes
+
+My switch is too small for vim-full, but by doing that it works:
+
+```
+vim ./feeds/packages/utils/vim/Makefile
+
+define Package/vim-full
+
+and remove:
+  DEPENDS:=+vim-runtime
+  EXTRA_DEPENDS:
+```
 
