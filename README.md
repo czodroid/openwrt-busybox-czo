@@ -3,8 +3,8 @@
 // Author: Olivier Sirol <czo@free.fr>
 // License: GPL-2.0 (http://www.gnu.org/copyleft)
 // File Created: nov. 2018
-// Last Modified: Monday 30 November 2026, 18:31
-// Edit Time: 8:07:21
+// Last Modified: Friday 01 January 2027, 20:14
+// Edit Time: 10:06:12
 -->
 
 # My BusyBox for OpenWRT
@@ -49,11 +49,11 @@ of OpenWRT uses, borrowed from Alpine Linux.
 
 Doing a `ls -al overlay/upper/bin/busybox rom/bin/busybox` you can know the size of BusyBox.
 
-For busybox 1.37.0 on OpenWrt 25.12.6, its size is 8% bigger:
+For busybox 1.37.0 on OpenWrt 25.12.7, its size is 6% bigger:
 
 ```
--rwxr-xr-x 1 root root 393253 2026-05-05 00:48 overlay/upper/bin/busybox
--rwxr-xr-x 1 root root 327717 2026-05-05 00:30 rom/bin/busybox
+-rwxr-xr-x 1 root root 352293 2024-09-26 23:31 overlay/upper/bin/busybox
+-rwxr-xr-x 1 root root 331813 2026-12-19 17:48 rom/bin/busybox
 ```
 
 I don't know why the openwrt team doesn't add these commands... but I'd like to know.
@@ -75,9 +75,9 @@ to obtain all the latest package definitions and get busybox, then run `usign` t
 get a key-build, then copy .config.ow.czo (my defition of BusyBox), then make!
 
 ```
-wget https://downloads.openwrt.org/releases/25.12.6/targets/ath79/generic/openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
-tar -xf openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
-mv openwrt-sdk-25.12.6-ath79-generic_gcc-14.3.0_musl.Linux-x86_64 owrt
+wget https://downloads.openwrt.org/releases/25.12.7/targets/ath79/generic/openwrt-sdk-25.12.7-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+tar -xf openwrt-sdk-25.12.7-ath79-generic_gcc-14.3.0_musl.Linux-x86_64.tar.zst
+mv openwrt-sdk-25.12.7-ath79-generic_gcc-14.3.0_musl.Linux-x86_64 owrt
 cd owrt
 ./scripts/feeds update -a
 ./scripts/feeds install busybox
@@ -164,15 +164,20 @@ OpenWrt is licensed under GPL-2.0
 
 ## Notes
 
-My switch is too small for vim-full, but by doing that it works:
+My switch doesn't have enough space for vim-full, so I removed vim-runtime instead, and it works:
 
 ```
 vim ./feeds/packages/utils/vim/Makefile
 
-define Package/vim-full
+PKG_RELEASE:=42
 
+search "define Package/vim-full"
 and remove:
   DEPENDS:=+vim-runtime
   EXTRA_DEPENDS:
+
+./scripts/feeds install vim
+make package/vim/compile -j $(nproc)
+
 ```
 
